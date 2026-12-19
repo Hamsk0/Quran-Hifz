@@ -40,29 +40,14 @@ function route() {
   if (valid(s, a)) {
     $('home').hidden = true; $('reader').hidden = false;
     $('q').value = '';
-    show(s, a); keepAwake(true); fullscreen();
+    show(s, a); keepAwake(true); save({ inReader: true });
   } else {
-    cur = null; player.stop(); keepAwake(false);
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    cur = null; player.stop(); keepAwake(false); save({ inReader: false });
     $('reader').hidden = true; $('home').hidden = false;
     document.title = 'الْقُرْآنُ الْكَرِيمُ';
     renderHome();
   }
 }
-// Plein écran pendant la lecture : même la barre d'état et les boutons d'Android disparaissent.
-// Refusé par le navigateur sans geste récent ; le prochain toucher réessaie.
-function fullscreen() {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
-}
-document.addEventListener('fullscreenchange', () => {
-  if (document.fullscreenElement || !cur) return;
-  // Sortie par le bouton retour : ferme les options, sinon ramène à l'accueil. Rien si on a seulement changé d'appli.
-  setTimeout(() => {
-    if (document.hidden || !document.hasFocus() || document.fullscreenElement || !cur) return;
-    const d = document.querySelector('dialog[open]');
-    if (d) d.close(); else location.hash = '';
-  }, 300);
-});
 let lock = null;
 async function keepAwake(on) {
   try {
@@ -276,7 +261,7 @@ area.addEventListener('touchend', e => {
 area.addEventListener('contextmenu', e => { e.preventDefault(); if (!pinch) hold(); });
 area.addEventListener('mousedown', () => { held = false; });
 area.addEventListener('touchcancel', () => { clearTimeout(holdTimer); t0 = null; if (pinch) { pinch = null; save({}); } });
-area.addEventListener('click', () => { fullscreen(); if (gesture) { gesture = false; return; } handsOff = 0; player.toggle(); });
+area.addEventListener('click', () => { if (gesture) { gesture = false; return; } handsOff = 0; player.toggle(); });
 addEventListener('keydown', e => {
   if (!cur || document.querySelector('dialog[open]')) return;
   if (e.key === 'ArrowLeft') go(step(1));
@@ -319,7 +304,19 @@ const listen = setupListen({
 $('mic').onclick = () => listen.start();
 
 // ---------- Démarrage ----------
-renderSettings(); renderRepeat(); renderCont(); route();
+renderSettings(); renderRepeat(); renderCont();
+// L'appli a été fermée pendant la lecture : on rouvre le même verset.
+if (!location.hash && state.inReader && state.last && valid(state.last.sura, state.last.aya)) {
+  history.replaceState(null, '', `#${state.last.sura}/${state.last.aya}`);
+  // Le bouton retour doit mener à l'accueil. Chrome ignore une étape ajoutée sans geste : on l'ajoute au premier toucher.
+  const addHome = () => {
+    for (const t of ['touchend', 'click', 'keydown']) removeEventListener(t, addHome, true);
+    if (!cur) return;
+    history.replaceState(null, '', './'); history.pushState(null, '', `#${cur.sura}/${cur.aya}`);
+  };
+  for (const t of ['touchend', 'click', 'keydown']) addEventListener(t, addHome, true);
+}
+route();
 addEventListener('hashchange', route);
 
 if ('serviceWorker' in navigator) {

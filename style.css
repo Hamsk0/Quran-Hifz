@@ -1,4 +1,6 @@
 @font-face { font-family: "Amiri Quran"; src: url(fonts/AmiriQuran.woff2) format("woff2"); font-display: swap; }
+/* ۩ seul : le signe de prosternation en forme de mihrab. */
+@font-face { font-family: "Sajda"; src: url(fonts/Sajda.woff2) format("woff2"); unicode-range: U+06E9; }
 :root { --text: #fff; --size: 72px; --accent: #ffd60a; --panel: #1c1c1e; --line: #8e8e93; color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -22,7 +24,7 @@ a { color: #64d2ff; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 /* الرئيسية */
-#home { max-width: 900px; margin: auto; padding: max(12px, env(safe-area-inset-top)) 12px 40px; }
+#home { max-width: 900px; margin: auto; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 40px max(12px, env(safe-area-inset-left)); }
 .search { display: flex; align-items: center; gap: 6px; margin: 12px 0; padding: 4px; border: 3px solid #fff; border-radius: 18px; position: sticky; top: 8px; background: #000; box-shadow: 0 0 0 9px #000; z-index: 2; }
 .search .icon-btn { min-width: 52px; min-height: 52px; width: 52px; height: 52px; border-radius: 13px; font-size: 1.5rem; }
 .search .icon-btn svg { width: 28px; height: 28px; }
@@ -49,9 +51,9 @@ a { color: #64d2ff; }
 /* القراءة : le verset seul */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #reader { position: fixed; inset: 0; }
-#area { -webkit-tap-highlight-color: transparent; height: 100%; overflow: hidden auto; scrollbar-width: none; touch-action: pan-y; display: flex; cursor: pointer; overscroll-behavior: contain; padding: calc(env(safe-area-inset-top) + 46px) 8px calc(env(safe-area-inset-bottom) + 8px); }
+#area { -webkit-tap-highlight-color: transparent; height: 100%; overflow: hidden auto; scrollbar-width: none; touch-action: pan-y; display: flex; cursor: pointer; overscroll-behavior: contain; padding: calc(env(safe-area-inset-top) + 46px) max(8px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 8px) max(8px, env(safe-area-inset-left)); }
 #area::-webkit-scrollbar { display: none; }
-#verse { margin: auto; width: 100%; text-align: center; color: var(--text); font: 400 var(--size)/2.05 "Amiri Quran", serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#verse { margin: auto; width: 100%; text-align: center; color: var(--text); font: 400 var(--size)/2.05 "Sajda", "Amiri Quran", serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #verse .basmala { display: block; font-size: .62em; padding-bottom: .5em; margin-bottom: .25em; background: linear-gradient(90deg, #0000, #8e8e93 25% 75%, #0000) bottom center / 70% 3px no-repeat; }
 /* Mot récité : voile bleu transparent, d'une seule teinte, derrière le texte ; visible avec toutes les couleurs de texte proposées. */
 #verse { position: relative; isolation: isolate; }
@@ -69,7 +71,7 @@ dialog > * { flex: none; }
 #size { width: 100%; height: 72px; margin: 0; appearance: none; -webkit-appearance: none; background: none; }
 #size::-webkit-slider-runnable-track { height: 20px; border-radius: 10px; background: #8e8e93; }
 #size::-webkit-slider-thumb { -webkit-appearance: none; width: 64px; height: 64px; margin-top: -22px; border-radius: 50%; background: var(--accent); border: 4px solid #fff; }
-#sample { font: 400 var(--size)/2 "Amiri Quran", serif; color: var(--text); text-align: center; height: 220px; overflow: hidden; border: 3px solid #636366; border-radius: 18px; white-space: nowrap; }
+#sample { font: 400 var(--size)/2 "Sajda", "Amiri Quran", serif; color: var(--text); text-align: center; height: 220px; overflow: hidden; border: 3px solid #636366; border-radius: 18px; white-space: nowrap; }
 fieldset { border: 0; padding: 0; margin: 0; }
 #colors { display: grid; gap: 12px; margin-top: 10px; }
 #colors button { display: flex; align-items: center; gap: 16px; }
@@ -96,7 +98,7 @@ details a { display: inline-block; min-height: 48px; }
 #li-progress { width: 100%; height: 44px; accent-color: var(--accent); }
 #li-results { display: grid; gap: 16px; }
 #li-results button { border: 4px solid var(--accent); text-align: center; }
-#li-results .q { display: block; font: 400 2.6rem/2 "Amiri Quran", serif; color: var(--text); max-height: 2.2em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#li-results .q { display: block; font: 400 2.6rem/2 "Sajda", "Amiri Quran", serif; color: var(--text); max-height: 2.2em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #toast { position: fixed; inset: auto 12px 24px; z-index: 9; padding: 20px; background: #fff; color: #000; border: 5px solid #ff453a; border-radius: 18px; text-align: center; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 

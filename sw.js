@@ -1,8 +1,8 @@
 // Hors ligne : toute l'appli et le texte du Coran sont gardés sur le téléphone.
 // À chaque modification de l'appli, augmenter VERSION.
-const VERSION = 'quran-hifz-v5', MODEL = 'listen-model-v1';
+const VERSION = 'quran-hifz-v6', MODEL = 'listen-model-v1';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'data/quran-hafs.json', 'data/hafs-hudhaify.json', 'data/vocab.json', 'data/mel.bin',
-  'fonts/AmiriQuran.woff2', 'icons/icon-192.png', 'icons/icon-512.png',
+  'fonts/AmiriQuran.woff2', 'fonts/Sajda.woff2', 'icons/icon-192.png', 'icons/icon-512.png',
   ...['app', 'readings', 'store', 'text', 'player', 'follow', 'listen', 'model', 'matcher', 'recognizer', 'speech', 'mic-worklet'].map(f => `js/${f}.js`)];
 
 self.addEventListener('install', e => e.waitUntil(

@@ -6,6 +6,7 @@ export const READINGS = {
   hafs: {
     text: 'data/quran-hafs.json',
     audio: (sura, aya) => `https://everyayah.com/data/Hudhaify_128kbps/${pad(sura)}${pad(aya)}.mp3`,
+    times: 'data/hafs-hudhaify.json', // moment où chaque mot est récité (propre à ce récitateur)
     reciter: 'عَلِيٌّ الْحُذَيْفِيُّ',
   },
 };

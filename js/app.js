@@ -2,6 +2,7 @@ import { READINGS } from './readings.js';
 import { state, save } from './store.js';
 import { toEastern, toWestern, skeleton } from './text.js';
 import { createPlayer } from './player.js';
+import { createFollow } from './follow.js';
 import { setupListen } from './listen.js';
 
 const $ = id => document.getElementById(id);
@@ -143,7 +144,8 @@ function show(sura, aya) {
   save({ last: cur, lastBySura: { ...state.lastBySura, [sura]: aya } });
   const v = $('verse'); v.replaceChildren();
   if (aya === 1 && sura !== 1 && sura !== 9) v.append(el('span', { className: 'basmala', textContent: quran.basmalaVariants[sura] || quran.basmala }));
-  v.append(s.ayat[aya - 1]);
+  const text = new Text(s.ayat[aya - 1]);
+  v.append(text, here); follow.set(text, times?.[sura - 1][aya - 1]);
   const d = state.western ? String : toEastern;
   $('where').replaceChildren(el('span', { textContent: `S:${d(sura)}` }), el('span', { textContent: `V:${d(aya)}` }));
   $('where').classList.add('on');
@@ -161,9 +163,10 @@ function go(to) { if (!to) return; history.replaceState(null, '', `#${to.sura}/$
 // Applique la taille choisie ; la réduit seulement si un mot est plus large que l'écran.
 function fit() {
   document.documentElement.style.setProperty('--size', state.size + 'px');
-  const v = $('verse'); v.style.fontSize = '';
+  const v = $('verse'); v.style.fontSize = ''; here.hidden = true;
   for (let i = 0; i < 4 && v.scrollWidth > v.clientWidth + 1; i++)
     v.style.fontSize = Math.floor(parseFloat(getComputedStyle(v).fontSize) * v.clientWidth / v.scrollWidth * .98) + 'px';
+  follow.place();
 }
 document.fonts.load('40px "Amiri Quran"', 'ب').then(() => cur && fit());
 addEventListener('resize', () => cur && fit());
@@ -176,6 +179,7 @@ const player = createPlayer({
   onChange: ({ playing, done }) => {
     $('play').textContent = playing ? 'إِيقَافٌ' : 'اِسْتِمَاعٌ';
     renderRepeat(playing ? done + 1 : 0);
+    if (!playing && player.audio.ended) follow.clear();
   },
   onError: () => toast('تَعَذَّرَ تَشْغِيلُ التِّلَاوَةِ. تَحَقَّقْ مِنَ الِاتِّصَالِ بِالْإِنْتَرْنِتِ ثُمَّ حَاوِلْ مَرَّةً أُخْرَى.'),
 });
@@ -212,11 +216,21 @@ if ('mediaSession' in navigator) {
 
 // Verset plus long que l'écran : le texte défile avec la récitation (sauf si on vient d'y toucher).
 let handsOff = 0;
+function scrollToY(y) {
+  const a = $('area'), to = Math.max(0, Math.min(a.scrollHeight - a.clientHeight, y));
+  if (Date.now() >= handsOff && Math.abs(to - a.scrollTop) > 30) a.scrollTo({ top: to, behavior: 'smooth' });
+}
+// Le repère suit le mot récité, et la ligne lue reste à l'écran.
+const here = el('i', { id: 'here', hidden: true });
+const follow = createFollow({ audio: player.audio, box: here, onMove: b => {
+  const a = $('area');
+  scrollToY(a.scrollTop + b.getBoundingClientRect().top - a.getBoundingClientRect().top - (a.clientHeight - b.offsetHeight) * .4);
+} });
+let times = null;
+fetch(reading.times).then(r => r.ok ? r.json() : null).then(t => { times = t; if (t && cur) follow.set([...$('verse').childNodes].find(n => n.nodeType === 3), t[cur.sura - 1][cur.aya - 1]); }).catch(() => {});
 player.audio.addEventListener('timeupdate', () => {
   const a = $('area'), over = a.scrollHeight - a.clientHeight, { currentTime: t, duration: d } = player.audio;
-  if (!player.playing || over < 10 || !d || Date.now() < handsOff) return;
-  const y = Math.max(0, Math.min(over, t / d * a.scrollHeight - a.clientHeight * .4));
-  if (Math.abs(y - a.scrollTop) > 30) a.scrollTo({ top: y, behavior: 'smooth' });
+  if (player.playing && !follow.active && over > 10 && d) scrollToY(t / d * a.scrollHeight - a.clientHeight * .4);
 });
 
 // Choisir un verset : il s'affiche en grand et la récitation se lance.
@@ -262,7 +276,7 @@ area.addEventListener('touchend', e => {
 area.addEventListener('contextmenu', e => { e.preventDefault(); if (!pinch) hold(); });
 area.addEventListener('mousedown', () => { held = false; });
 area.addEventListener('touchcancel', () => { clearTimeout(holdTimer); t0 = null; if (pinch) { pinch = null; save({}); } });
-area.addEventListener('click', () => { fullscreen(); if (gesture) { gesture = false; return; } player.toggle(); });
+area.addEventListener('click', () => { fullscreen(); if (gesture) { gesture = false; return; } handsOff = 0; player.toggle(); });
 addEventListener('keydown', e => {
   if (!cur || document.querySelector('dialog[open]')) return;
   if (e.key === 'ArrowLeft') go(step(1));

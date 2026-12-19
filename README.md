@@ -32,16 +32,18 @@ La nouvelle version apparaît à la deuxième ouverture.
 |---|---|
 | `js/app.js` | accueil, recherche, lecture, réglages |
 | `js/player.js` | audio, répétition, lecture continue |
+| `js/follow.js` | cadre bleu qui suit le mot récité |
 | `js/listen.js` | fenêtre du micro |
 | `js/recognizer.js`, `js/speech.js`, `js/matcher.js` | transcription et recherche du verset |
 | `js/readings.js` | lectures disponibles ; c'est ici que Warsh s'ajoutera |
 | `sw.js` | fonctionnement sans internet |
 | `tools/build_data.py` | fabrique le fichier JSON à partir des fichiers Tanzil |
+| `tools/build_times.py` | calcule le minutage des mots d'un récitateur (`data/hafs-hudhaify.json`) |
 
 ## Sources et licences
 
 - **Texte** : [Tanzil](https://tanzil.net), texte uthmani 1.1, CC BY 3.0, texte non modifié (la basmala d'ouverture est seulement affichée à part). La notice complète est dans `data/quran-hafs.json`.
 - **Police** : [Amiri Quran](https://github.com/aliftype/amiri) 1.003, licence SIL OFL (`fonts/OFL.txt`).
-- **Audio** : Ali Al-Huthayfi, en ligne depuis [everyayah.com](https://everyayah.com).
+- **Audio** : Ali Al-Huthayfi, en ligne depuis [everyayah.com](https://everyayah.com). Le minutage des mots a été calculé pour cette appli avec le modèle ci-dessous.
 - **Reconnaissance** : [mrmuminov/quran-fastconformer-ctc-ar](https://huggingface.co/mrmuminov/quran-fastconformer-ctc-ar), CC BY 4.0, dérivé de [nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0](https://huggingface.co/nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0), CC BY 4.0.
 - **Moteur** : [ONNX Runtime Web](https://github.com/microsoft/onnxruntime), licence MIT.

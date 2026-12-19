@@ -38,14 +38,30 @@ function route() {
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   if (valid(s, a)) {
     $('home').hidden = true; $('reader').hidden = false;
-    show(s, a); keepAwake(true);
+    $('q').value = '';
+    show(s, a); keepAwake(true); fullscreen();
   } else {
     cur = null; player.stop(); keepAwake(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     $('reader').hidden = true; $('home').hidden = false;
     document.title = 'القرآن الكريم';
     renderHome();
   }
 }
+// Plein écran pendant la lecture : même la barre d'état et les boutons d'Android disparaissent.
+// Refusé par le navigateur sans geste récent ; le prochain toucher réessaie.
+function fullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement || !cur) return;
+  // Sortie par le bouton retour : ferme les options, sinon ramène à l'accueil. Rien si on a seulement changé d'appli.
+  setTimeout(() => {
+    if (document.hidden || !document.hasFocus() || document.fullscreenElement || !cur) return;
+    const d = document.querySelector('dialog[open]');
+    if (d) d.close(); else location.hash = '';
+  }, 300);
+});
 let lock = null;
 async function keepAwake(on) {
   try {
@@ -111,6 +127,7 @@ $('clear').onclick = () => { $('q').value = ''; renderList(); $('q').focus(); };
 $('search').onsubmit = e => { e.preventDefault(); const f = findSuras($('q').value); if ($('q').value.trim() && f.length) open(f[0], 1); };
 
 // ---------- Lecture ----------
+let whereTimer;
 function step(d, withinSura = false) {
   let { sura, aya } = cur; aya += d;
   if (!valid(sura, aya)) {
@@ -127,9 +144,11 @@ function show(sura, aya) {
   const v = $('verse'); v.replaceChildren();
   if (aya === 1 && sura !== 1 && sura !== 9) v.append(el('span', { className: 'basmala', textContent: quran.basmalaVariants[sura] || quran.basmala }));
   v.append(s.ayat[aya - 1]);
-  $('pick').replaceChildren(el('span', { textContent: s.name }), ' ', num(sura), el('span', { className: 'aya' }, 'الآية ', num(aya)));
-  $('pick').ariaLabel = `سورة ${s.name}، رقم ${toEastern(sura)}، الآية ${toEastern(aya)}. اختر آية أخرى`;
-  $('fav').ariaLabel = 'السورة التي أحفظها'; $('fav').ariaPressed = String(state.favorite === sura);
+  const d = state.western ? String : toEastern;
+  $('where').replaceChildren(el('span', { textContent: `S:${d(sura)}` }), el('span', { textContent: `V:${d(aya)}` }));
+  $('where').classList.add('on');
+  clearTimeout(whereTimer); whereTimer = setTimeout(() => $('where').classList.remove('on'), 3000);
+  $('say').textContent = `سورة ${s.name}، الآية ${toEastern(aya)}`;
   $('prev').disabled = !step(-1); $('next').disabled = !step(1);
   document.title = `سورة ${s.name} - ${toEastern(aya)}`;
   fit(); $('area').scrollTop = 0; handsOff = 0;
@@ -155,26 +174,37 @@ const player = createPlayer({
   isContinuous: () => state.continuous,
   next(peek) { const n = cur && step(1, true); if (peek) return n && reading.audio(n.sura, n.aya); go(n); },
   onChange: ({ playing, done }) => {
-    $('play').querySelector('use').setAttribute('href', playing ? '#i-pause' : '#i-play');
-    $('play').querySelector('span').textContent = playing ? 'إيقاف' : 'استماع';
+    $('play').textContent = playing ? 'إيقاف' : 'استماع';
     renderRepeat(playing ? done + 1 : 0);
   },
   onError: () => toast('تعذر تشغيل التلاوة. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.'),
 });
-function renderRepeat(turn = 0) {
-  const n = state.repeat, b = $('repeat');
-  const text = n === 1 ? 'مرة واحدة' : turn ? `${toEastern(Math.min(turn, n))} من ${toEastern(n)}` : `${toEastern(n)} مرات`;
-  b.replaceChildren('التكرار', el('b', { textContent: text }));
-  b.classList.toggle('on', n > 1);
+// Options : seulement après un appui prolongé.
+let turn = 0;
+function renderRepeat(now = turn) {
+  turn = now;
+  const n = state.repeat;
+  $('repeat-title').textContent = turn && n > 1 ? `التكرار: ${toEastern(Math.min(turn, n))} من ${toEastern(n)}` : 'التكرار';
+  [...$('repeats').children].forEach((b, i) => b.ariaChecked = String(REPEATS[i] === n));
 }
-function renderCont() { $('cont').ariaPressed = String(state.continuous); $('cont').querySelector('b').textContent = state.continuous ? 'مفعلة' : 'متوقفة'; }
-$('repeat').onclick = () => { save({ repeat: REPEATS[(REPEATS.indexOf(state.repeat) + 1) % REPEATS.length] }); renderRepeat(); };
+$('repeats').append(...REPEATS.map(n => {
+  const b = el('button', { textContent: '×' + toEastern(n), ariaLabel: n === 1 ? 'مرة واحدة' : `${toEastern(n)} مرات`, onclick() { save({ repeat: n }); renderRepeat(); } });
+  b.setAttribute('role', 'radio');
+  return b;
+}));
+function renderCont() { $('cont').ariaChecked = String(state.continuous); $('cont').querySelector('b').textContent = state.continuous ? 'مفعلة' : 'متوقفة'; }
 $('cont').onclick = () => { save({ continuous: !state.continuous }); renderCont(); };
+function renderFav() { $('fav').textContent = state.favorite === cur.sura ? 'إزالة من السورة التي أحفظها' : 'اجعلها السورة التي أحفظها'; }
+function openOptions() {
+  if (!cur || document.querySelector('dialog[open]')) return;
+  renderRepeat(); renderFav(); $('options').showModal(); $('options').scrollTop = 0;
+}
+$('more').onclick = openOptions;
 $('play').onclick = () => player.toggle();
 $('next').onclick = () => go(step(1));
 $('prev').onclick = () => go(step(-1));
 $('go-home').onclick = () => { location.hash = ''; };
-$('fav').onclick = () => { toggleFav(cur.sura); $('fav').ariaPressed = String(state.favorite === cur.sura); };
+$('fav').onclick = () => { toggleFav(cur.sura); renderFav(); };
 if ('mediaSession' in navigator) {
   const actions = { play: () => cur && player.play(), pause: () => player.pause(), nexttrack: () => cur && go(step(1)), previoustrack: () => cur && go(step(-1)) };
   for (const a in actions) navigator.mediaSession.setActionHandler(a, actions[a]);
@@ -191,6 +221,7 @@ player.audio.addEventListener('timeupdate', () => {
 
 // Choisir un verset : il s'affiche en grand et la récitation se lance.
 $('pick').onclick = () => {
+  $('options').close();
   $('grid').replaceChildren(...suraOf(cur.sura).ayat.map((_, i) => {
     const b = el('button', { ariaLabel: `الآية ${toEastern(i + 1)}` }, num(i + 1));
     if (i + 1 === cur.aya) b.setAttribute('aria-current', 'true');
@@ -201,22 +232,26 @@ $('pick').onclick = () => {
   $('grid').querySelector('[aria-current]').scrollIntoView({ block: 'center' });
 };
 
-// Gestes : toucher = écouter, glisser = verset suivant/précédent, pincer = taille.
+// Gestes : toucher = écouter, glisser = verset suivant/précédent, pincer = taille, appui prolongé = options.
 const area = $('area');
-let t0 = null, pinch = null, gesture = false;
+let t0 = null, pinch = null, gesture = false, held = false, holdTimer;
+function hold() { clearTimeout(holdTimer); if (held) return; held = gesture = true; t0 = null; navigator.vibrate?.(40); openOptions(); }
 const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
 area.addEventListener('touchstart', e => {
-  handsOff = Date.now() + 6000;
+  handsOff = Date.now() + 6000; clearTimeout(holdTimer); held = false;
   if (e.touches.length === 2) { pinch = { d: dist(e.touches), size: state.size }; t0 = null; gesture = true; }
-  else if (e.touches.length === 1) { t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY }; gesture = false; }
+  else if (e.touches.length === 1) { t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY }; gesture = false; holdTimer = setTimeout(hold, 600); }
 }, { passive: true });
 area.addEventListener('touchmove', e => {
+  if (t0 && Math.hypot(e.touches[0].clientX - t0.x, e.touches[0].clientY - t0.y) > 12) clearTimeout(holdTimer);
   if (!pinch || e.touches.length < 2) return;
   e.preventDefault();
   state.size = Math.round(Math.min(MAX, Math.max(MIN, pinch.size * dist(e.touches) / pinch.d)));
   fit();
 }, { passive: false });
 area.addEventListener('touchend', e => {
+  clearTimeout(holdTimer);
+  if (held) { if (e.cancelable) e.preventDefault(); return; } // relâcher le doigt ne doit rien toucher dans les options
   if (pinch) { if (!e.touches.length) { pinch = null; save({}); } return; }
   if (!t0) return;
   const x = e.changedTouches[0].clientX - t0.x, y = e.changedTouches[0].clientY - t0.y;
@@ -224,8 +259,10 @@ area.addEventListener('touchend', e => {
   // Sens du moushaf : la page suivante vient de la gauche, on glisse donc vers la droite.
   if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 1.5) { gesture = true; go(step(x > 0 ? 1 : -1)); }
 });
-area.addEventListener('touchcancel', () => { t0 = null; if (pinch) { pinch = null; save({}); } });
-area.addEventListener('click', () => { if (gesture) { gesture = false; return; } player.toggle(); });
+area.addEventListener('contextmenu', e => { e.preventDefault(); if (!pinch) hold(); });
+area.addEventListener('mousedown', () => { held = false; });
+area.addEventListener('touchcancel', () => { clearTimeout(holdTimer); t0 = null; if (pinch) { pinch = null; save({}); } });
+area.addEventListener('click', () => { fullscreen(); if (gesture) { gesture = false; return; } player.toggle(); });
 addEventListener('keydown', e => {
   if (!cur || document.querySelector('dialog[open]')) return;
   if (e.key === 'ArrowLeft') go(step(1));

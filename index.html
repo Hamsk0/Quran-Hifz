@@ -15,10 +15,7 @@
 <body>
 <svg hidden>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7-6-3.4-6 3.4 1.3-6.7-5-4.7 6.8-.8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 2L1.5 11.5H5V22h5.5v-6.500h3V22H19V11.500h3.500z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><circle cx="9" cy="6" r="3"/><circle cx="16" cy="12" r="3"/><circle cx="7" cy="18" r="3"/></symbol>
 </svg>
 
@@ -40,24 +37,24 @@
 </main>
 
 <main id="reader" hidden>
-  <header class="bar">
-    <button id="go-home" class="icon-btn wide"><svg><use href="#i-home"/></svg>الرئيسية</button>
-    <button id="pick" class="title"></button>
-    <button id="fav" class="icon-btn"><svg><use href="#i-star"/></svg></button>
-  </header>
+  <!-- Invisibles à l'écran : seulement pour TalkBack, où les glissements ne sont pas disponibles. -->
+  <div class="sr">
+    <button id="play"></button><button id="next">الآية التالية</button><button id="prev">الآية السابقة</button><button id="more">خيارات التلاوة</button>
+  </div>
+  <div id="where" dir="ltr" aria-hidden="true"></div>
+  <p id="say" class="sr" aria-live="polite"></p>
   <section id="area" aria-label="نص الآية"><div id="verse" lang="ar"></div></section>
-  <footer>
-    <div class="row">
-      <button id="prev">السابقة</button>
-      <button id="play" class="main"><svg><use/></svg><span></span></button>
-      <button id="next">التالية</button>
-    </div>
-    <div class="row">
-      <button id="repeat"></button>
-      <button id="cont" aria-pressed="false">تلاوة مستمرة<b></b></button>
-    </div>
-  </footer>
 </main>
+
+<dialog id="options" aria-labelledby="repeat-title">
+  <h2 id="repeat-title">التكرار</h2>
+  <div id="repeats" role="radiogroup" aria-labelledby="repeat-title"></div>
+  <button id="cont" role="switch" class="switch"><span>تلاوة مستمرة</span><b></b></button>
+  <button class="main" data-close>إغلاق</button>
+  <button id="pick">اختر آية أخرى</button>
+  <button id="fav"></button>
+  <button id="go-home">الصفحة الرئيسية</button>
+</dialog>
 
 <dialog id="settings" aria-labelledby="set-title">
   <h2 id="set-title">الإعدادات</h2>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>القرآن الكريم</title>
+<meta name="description" content="قراءة القرآن الكريم والاستماع إليه آية آية بخط كبير وتباين عال">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/AmiriQuran.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7-6-3.4-6 3.4 1.3-6.7-5-4.7 6.8-.8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 2L1.5 11.5H5V22h5.5v-6.500h3V22H19V11.500h3.500z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><circle cx="9" cy="6" r="3"/><circle cx="16" cy="12" r="3"/><circle cx="7" cy="18" r="3"/></symbol>
+</svg>
+
+<main id="home" hidden>
+  <header class="bar">
+    <h1>القرآن الكريم</h1>
+    <button id="open-settings" class="icon-btn" aria-label="الإعدادات"><svg><use href="#i-gear"/></svg></button>
+  </header>
+  <form id="search" class="search" role="search">
+    <input id="q" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"
+      placeholder="رقم أو اسم السورة" aria-label="ابحث عن سورة بالرقم أو بالاسم">
+    <button id="clear" type="button" class="icon-btn" aria-label="مسح البحث" hidden>✕</button>
+    <button id="mic" type="button" class="icon-btn mic" aria-label="التعرف على الآية بالاستماع إلى التلاوة"><svg><use href="#i-mic"/></svg></button>
+  </form>
+  <div id="cards"></div>
+  <h2 id="list-title">السور</h2>
+  <ul id="list" aria-labelledby="list-title"></ul>
+  <p id="empty" role="status" hidden>لا توجد سورة بهذا الاسم أو الرقم</p>
+</main>
+
+<main id="reader" hidden>
+  <header class="bar">
+    <button id="go-home" class="icon-btn wide"><svg><use href="#i-home"/></svg>الرئيسية</button>
+    <button id="pick" class="title"></button>
+    <button id="fav" class="icon-btn"><svg><use href="#i-star"/></svg></button>
+  </header>
+  <section id="area" aria-label="نص الآية"><div id="verse" lang="ar"></div></section>
+  <footer>
+    <div class="row">
+      <button id="prev">السابقة</button>
+      <button id="play" class="main"><svg><use/></svg><span></span></button>
+      <button id="next">التالية</button>
+    </div>
+    <div class="row">
+      <button id="repeat"></button>
+      <button id="cont" aria-pressed="false">تلاوة مستمرة<b></b></button>
+    </div>
+  </footer>
+</main>
+
+<dialog id="settings" aria-labelledby="set-title">
+  <h2 id="set-title">الإعدادات</h2>
+  <label for="size">حجم الخط</label>
+  <input id="size" type="range" min="32" max="140" step="2">
+  <p id="sample" aria-hidden="true"></p>
+  <fieldset><legend>لون النص</legend><div id="colors"></div></fieldset>
+  <button id="western" role="switch" class="switch"><span>إظهار الأرقام الغربية</span><b></b></button>
+  <div id="model-row" hidden><p>نموذج التعرف على التلاوة محفوظ في الهاتف.</p><button id="model-del">حذف النموذج</button></div>
+  <details><summary>المصادر والتراخيص</summary>
+    <p>نص القرآن الكريم: <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>، النص العثماني برواية حفص عن عاصم، دون أي تغيير.</p>
+    <p>الخط: <a href="https://github.com/aliftype/amiri" target="_blank" rel="noopener">خط أميري القرآني</a>.</p>
+    <p>التلاوة: الشيخ علي الحذيفي، من موقع <a href="https://everyayah.com" target="_blank" rel="noopener">كل آية</a>.</p>
+    <p>التعرف على التلاوة: <a href="https://huggingface.co/mrmuminov/quran-fastconformer-ctc-ar" target="_blank" rel="noopener">نموذج مؤمنوف</a>، وهو مبني على <a href="https://huggingface.co/nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0" target="_blank" rel="noopener">نموذج إنفيديا</a>، برخصة <a href="https://creativecommons.org/licenses/by/4.0/deed.ar" target="_blank" rel="noopener">المشاع الإبداعي</a>.</p>
+  </details>
+  <button class="main" data-close>إغلاق</button>
+</dialog>
+
+<dialog id="verses" aria-labelledby="ver-title">
+  <h2 id="ver-title">اختر الآية</h2>
+  <button class="main" data-close>إغلاق</button>
+  <div id="grid"></div>
+</dialog>
+
+<dialog id="listen" aria-labelledby="li-title">
+  <h2 id="li-title" aria-live="assertive"></h2>
+  <p id="li-text"></p>
+  <div id="li-meter" hidden><div id="li-ring"><span id="li-count" aria-hidden="true"></span></div></div>
+  <progress id="li-progress" max="100" hidden></progress>
+  <div id="li-results"></div>
+  <button id="li-main" class="main"></button>
+  <button id="li-cancel">إلغاء</button>
+</dialog>
+
+<div id="toast" role="alert" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

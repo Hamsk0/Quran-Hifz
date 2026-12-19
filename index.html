@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>القرآن الكريم</title>
-<meta name="description" content="قراءة القرآن الكريم والاستماع إليه آية آية بخط كبير وتباين عال">
+<title>الْقُرْآنُ الْكَرِيمُ</title>
+<meta name="description" content="قراءة الْقُرْآنُ الْكَرِيمُ والاستماع إليه آية آية بخط كبير وتباين عال">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -21,61 +21,61 @@
 
 <main id="home" hidden>
   <header class="bar">
-    <h1>القرآن الكريم</h1>
-    <button id="open-settings" class="icon-btn" aria-label="الإعدادات"><svg><use href="#i-gear"/></svg></button>
+    <h1>الْقُرْآنُ الْكَرِيمُ</h1>
+    <button id="open-settings" class="icon-btn" aria-label="الْإِعْدَادَاتُ"><svg><use href="#i-gear"/></svg></button>
   </header>
   <form id="search" class="search" role="search">
     <input id="q" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"
-      placeholder="رقم أو اسم السورة" aria-label="ابحث عن سورة بالرقم أو بالاسم">
-    <button id="clear" type="button" class="icon-btn" aria-label="مسح البحث" hidden>✕</button>
-    <button id="mic" type="button" class="icon-btn mic" aria-label="التعرف على الآية بالاستماع إلى التلاوة"><svg><use href="#i-mic"/></svg></button>
+      placeholder="رَقْمُ السُّورَةِ أَوِ اسْمُهَا" aria-label="اِبْحَثْ عَنْ سُورَةٍ بِالرَّقْمِ أَوْ بِالِاسْمِ">
+    <button id="clear" type="button" class="icon-btn" aria-label="مَسْحُ الْبَحْثِ" hidden>✕</button>
+    <button id="mic" type="button" class="icon-btn mic" aria-label="التَّعَرُّفُ عَلَى الْآيَةِ بِالِاسْتِمَاعِ إِلَى التِّلَاوَةِ"><svg><use href="#i-mic"/></svg></button>
   </form>
   <div id="cards"></div>
-  <h2 id="list-title">السور</h2>
+  <h2 id="list-title">السُّوَرُ</h2>
   <ul id="list" aria-labelledby="list-title"></ul>
-  <p id="empty" role="status" hidden>لا توجد سورة بهذا الاسم أو الرقم</p>
+  <p id="empty" role="status" hidden>لَا تُوجَدُ سُورَةٌ بِهَذَا الِاسْمِ أَوِ الرَّقْمِ</p>
 </main>
 
 <main id="reader" hidden>
   <!-- Invisibles à l'écran : seulement pour TalkBack, où les glissements ne sont pas disponibles. -->
   <div class="sr">
-    <button id="play"></button><button id="next">الآية التالية</button><button id="prev">الآية السابقة</button><button id="more">خيارات التلاوة</button>
+    <button id="play"></button><button id="next">الْآيَةُ التَّالِيَةُ</button><button id="prev">الْآيَةُ السَّابِقَةُ</button><button id="more">خِيَارَاتُ التِّلَاوَةِ</button>
   </div>
   <div id="where" dir="ltr" aria-hidden="true"></div>
   <p id="say" class="sr" aria-live="polite"></p>
-  <section id="area" aria-label="نص الآية"><div id="verse" lang="ar"></div></section>
+  <section id="area" aria-label="نَصُّ الْآيَةِ"><div id="verse" lang="ar"></div></section>
 </main>
 
 <dialog id="options" aria-labelledby="repeat-title">
-  <h2 id="repeat-title">التكرار</h2>
+  <h2 id="repeat-title">التَّكْرَارُ</h2>
   <div id="repeats" role="radiogroup" aria-labelledby="repeat-title"></div>
-  <button id="cont" role="switch" class="switch"><span>تلاوة مستمرة</span><b></b></button>
-  <button class="main" data-close>إغلاق</button>
-  <button id="pick">اختر آية أخرى</button>
+  <button id="cont" role="switch" class="switch"><span>تِلَاوَةٌ مُسْتَمِرَّةٌ</span><b></b></button>
+  <button class="main" data-close>إِغْلَاقٌ</button>
+  <button id="pick">اِخْتَرْ آيَةً أُخْرَى</button>
   <button id="fav"></button>
-  <button id="go-home">الصفحة الرئيسية</button>
+  <button id="go-home">الصَّفْحَةُ الرَّئِيسِيَّةُ</button>
 </dialog>
 
 <dialog id="settings" aria-labelledby="set-title">
-  <h2 id="set-title">الإعدادات</h2>
-  <label for="size">حجم الخط</label>
+  <h2 id="set-title">الْإِعْدَادَاتُ</h2>
+  <label for="size">حَجْمُ الْخَطِّ</label>
   <input id="size" type="range" min="32" max="140" step="2">
   <p id="sample" aria-hidden="true"></p>
-  <fieldset><legend>لون النص</legend><div id="colors"></div></fieldset>
-  <button id="western" role="switch" class="switch"><span>إظهار الأرقام الغربية</span><b></b></button>
-  <div id="model-row" hidden><p>نموذج التعرف على التلاوة محفوظ في الهاتف.</p><button id="model-del">حذف النموذج</button></div>
-  <details><summary>المصادر والتراخيص</summary>
-    <p>نص القرآن الكريم: <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>، النص العثماني برواية حفص عن عاصم، دون أي تغيير.</p>
-    <p>الخط: <a href="https://github.com/aliftype/amiri" target="_blank" rel="noopener">خط أميري القرآني</a>.</p>
-    <p>التلاوة: الشيخ علي الحذيفي، من موقع <a href="https://everyayah.com" target="_blank" rel="noopener">كل آية</a>.</p>
-    <p>التعرف على التلاوة: <a href="https://huggingface.co/mrmuminov/quran-fastconformer-ctc-ar" target="_blank" rel="noopener">نموذج مؤمنوف</a>، وهو مبني على <a href="https://huggingface.co/nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0" target="_blank" rel="noopener">نموذج إنفيديا</a>، برخصة <a href="https://creativecommons.org/licenses/by/4.0/deed.ar" target="_blank" rel="noopener">المشاع الإبداعي</a>.</p>
+  <fieldset><legend>لَوْنُ النَّصِّ</legend><div id="colors"></div></fieldset>
+  <button id="western" role="switch" class="switch"><span>إِظْهَارُ الْأَرْقَامِ الْغَرْبِيَّةِ</span><b></b></button>
+  <div id="model-row" hidden><p>نَمُوذَجُ التَّعَرُّفِ عَلَى التِّلَاوَةِ مَحْفُوظٌ فِي الْهَاتِفِ.</p><button id="model-del">حَذْفُ النَّمُوذَجِ</button></div>
+  <details><summary>الْمَصَادِرُ وَالتَّرَاخِيصُ</summary>
+    <p>نَصُّ الْقُرْآنِ الْكَرِيمِ: <a href="https://tanzil.net" target="_blank" rel="noopener">مَشْرُوعُ تَنْزِيلٍ</a>، النَّصُّ الْعُثْمَانِيُّ بِرِوَايَةِ حَفْصٍ عَنْ عَاصِمٍ، دُونَ أَيِّ تَغْيِيرٍ.</p>
+    <p>الْخَطُّ: <a href="https://github.com/aliftype/amiri" target="_blank" rel="noopener">خَطُّ أَمِيرِي الْقُرْآنِيُّ</a>.</p>
+    <p>التِّلَاوَةُ: الشَّيْخُ عَلِيٌّ الْحُذَيْفِيُّ، مِنْ مَوْقِعِ <a href="https://everyayah.com" target="_blank" rel="noopener">كُلُّ آيَةٍ</a>.</p>
+    <p>التَّعَرُّفُ عَلَى التِّلَاوَةِ: <a href="https://huggingface.co/mrmuminov/quran-fastconformer-ctc-ar" target="_blank" rel="noopener">نَمُوذَجُ مُؤْمِنُوف</a>، وَهُوَ مَبْنِيٌّ عَلَى <a href="https://huggingface.co/nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0" target="_blank" rel="noopener">نَمُوذَجِ إِنْفِيدِيَا</a>، بِرُخْصَةِ <a href="https://creativecommons.org/licenses/by/4.0/deed.ar" target="_blank" rel="noopener">الْمَشَاعِ الْإِبْدَاعِيِّ</a>.</p>
   </details>
-  <button class="main" data-close>إغلاق</button>
+  <button class="main" data-close>إِغْلَاقٌ</button>
 </dialog>
 
 <dialog id="verses" aria-labelledby="ver-title">
-  <h2 id="ver-title">اختر الآية</h2>
-  <button class="main" data-close>إغلاق</button>
+  <h2 id="ver-title">اِخْتَرِ الْآيَةَ</h2>
+  <button class="main" data-close>إِغْلَاقٌ</button>
   <div id="grid"></div>
 </dialog>
 
@@ -86,7 +86,7 @@
   <progress id="li-progress" max="100" hidden></progress>
   <div id="li-results"></div>
   <button id="li-main" class="main"></button>
-  <button id="li-cancel">إلغاء</button>
+  <button id="li-cancel">إِلْغَاءٌ</button>
 </dialog>
 
 <div id="toast" role="alert" hidden></div>

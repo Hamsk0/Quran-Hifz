@@ -8,7 +8,7 @@ export function setupListen({ $, el, num, toEastern, keepAwake, verse, open }) {
   let worker = null, idle = 0, waiting = null, rec = null, abort = null;
   let run = 0; // change à chaque étape : une réponse tardive d'une étape annulée est ignorée
 
-  function view(title, { text = '', main = '', onMain = null, meter = false, progress = null, cancel = 'إلغاء' } = {}) {
+  function view(title, { text = '', main = '', onMain = null, meter = false, progress = null, cancel = 'إِلْغَاءٌ' } = {}) {
     $('li-title').textContent = title; $('li-text').textContent = text;
     $('li-main').textContent = main; $('li-main').hidden = !main; $('li-main').onclick = onMain;
     $('li-meter').hidden = !meter; $('li-progress').hidden = progress === null; $('li-cancel').textContent = cancel;
@@ -43,39 +43,39 @@ export function setupListen({ $, el, num, toEastern, keepAwake, verse, open }) {
   // ---------- Étapes ----------
   async function start() {
     const id = ++run;
-    view('جارٍ التحضير…'); dlg.showModal(); keepAwake(true);
+    view('جَارٍ التَّحْضِيرُ…'); dlg.showModal(); keepAwake(true);
     const ok = await hasModel();
     if (id !== run) return;
     if (ok) return record();
-    view('تحميل نموذج التعرف على التلاوة', {
-      text: `يلزم تحميل ${toEastern(Math.round(SIZE / 1e6) + 15)} ميغابايت مرة واحدة فقط. بعد ذلك يعمل التعرف دون إنترنت. يُفضل استعمال الواي فاي.`,
-      main: 'تحميل', onMain: fetchModel,
+    view('تَحْمِيلُ نَمُوذَجِ التَّعَرُّفِ عَلَى التِّلَاوَةِ', {
+      text: `يَلْزَمُ تَحْمِيلُ ${toEastern(Math.round(SIZE / 1e6) + 15)} مِيغَابَايِتْ مَرَّةً وَاحِدَةً فَقَطْ. بَعْدَ ذَلِكَ يَعْمَلُ التَّعَرُّفُ دُونَ إِنْتَرْنِتْ. يُفَضَّلُ اسْتِعْمَالُ الْوَايْ فَايْ.`,
+      main: 'تَحْمِيلٌ', onMain: fetchModel,
     });
   }
 
   async function fetchModel() {
     const id = ++run; abort = new AbortController();
-    view('جارٍ التحميل…', { text: '٠٪', progress: 0 });
+    view('جَارٍ التَّحْمِيلُ…', { text: '٠٪', progress: 0 });
     try {
       let shown = 0;
       await download(p => {
         if (id !== run) return;
         $('li-progress').value = p * 100;
         const n = Math.floor(p * 100);
-        if (n !== shown) { shown = n; $('li-text').textContent = n > 99 ? 'جارٍ التحقق من الملف…' : toEastern(n) + '٪'; }
+        if (n !== shown) { shown = n; $('li-text').textContent = n > 99 ? 'جَارٍ التَّحَقُّقُ مِنَ الْمِلَفِّ…' : toEastern(n) + '٪'; }
       }, abort.signal);
-      if (id === run) view('النموذج جاهز', { text: 'قرّب الهاتف من صوت التلاوة ثم ابدأ.', main: 'ابدأ الاستماع', onMain: record });
+      if (id === run) view('النَّمُوذَجُ جَاهِزٌ', { text: 'قَرِّبِ الْهَاتِفَ مِنْ صَوْتِ التِّلَاوَةِ ثُمَّ ابْدَأْ.', main: 'اِبْدَأِ الِاسْتِمَاعَ', onMain: record });
     } catch (e) {
       console.warn('model', e);
       if (id !== run) return;
-      if (e.name === 'QuotaExceededError') view('لا توجد مساحة كافية في الهاتف', { main: 'إعادة المحاولة', onMain: fetchModel });
-      else view('انقطع التحميل', { text: 'سيُستأنف التحميل من حيث توقف.', main: 'متابعة التحميل', onMain: fetchModel });
+      if (e.name === 'QuotaExceededError') view('لَا تُوجَدُ مِسَاحَةٌ كَافِيَةٌ فِي الْهَاتِفِ', { main: 'إِعَادَةُ الْمُحَاوَلَةِ', onMain: fetchModel });
+      else view('اِنْقَطَعَ التَّحْمِيلُ', { text: 'سَيُسْتَأْنَفُ التَّحْمِيلُ مِنْ حَيْثُ تَوَقَّفَ.', main: 'مُتَابَعَةُ التَّحْمِيلِ', onMain: fetchModel });
     }
   }
 
   async function record() {
     const id = ++run;
-    view('جارٍ تشغيل الميكروفون…'); wake();
+    view('جَارٍ تَشْغِيلُ الْمِيكْرُوفُونِ…'); wake();
     let stream, ctx;
     const close = () => { stream?.getTracks().forEach(t => t.stop()); if (ctx && ctx.state !== 'closed') ctx.close(); };
     try {
@@ -86,9 +86,9 @@ export function setupListen({ $, el, num, toEastern, keepAwake, verse, open }) {
       if (ctx.state === 'suspended') await ctx.resume();
     } catch (e) {
       console.warn('mic', e); close();
-      if (id === run) view('تعذر استعمال الميكروفون', {
-        text: e.name === 'NotAllowedError' ? 'اسمح باستعمال الميكروفون من إعدادات الموقع في المتصفح، ثم أعد المحاولة.' : 'تأكد من أن الميكروفون غير مستعمل في تطبيق آخر.',
-        main: 'إعادة المحاولة', onMain: record,
+      if (id === run) view('تَعَذَّرَ اسْتِعْمَالُ الْمِيكْرُوفُونِ', {
+        text: e.name === 'NotAllowedError' ? 'اِسْمَحْ بِاسْتِعْمَالِ الْمِيكْرُوفُونِ مِنْ إِعْدَادَاتِ الْمَوْقِعِ فِي الْمُتَصَفِّحِ، ثُمَّ أَعِدِ الْمُحَاوَلَةَ.' : 'تَأَكَّدْ مِنْ أَنَّ الْمِيكْرُوفُونَ غَيْرُ مُسْتَعْمَلٍ فِي تَطْبِيقٍ آخَرَ.',
+        main: 'إِعَادَةُ الْمُحَاوَلَةِ', onMain: record,
       });
       return;
     }
@@ -97,7 +97,7 @@ export function setupListen({ $, el, num, toEastern, keepAwake, verse, open }) {
     let n = 0, left = SECONDS;
     rec = { cancel() { rec = null; close(); } };
     const finish = () => { if (rec) { rec.cancel(); analyse(all.slice(0, n)); } };
-    view('أستمع الآن…', { text: 'قرّب الهاتف من صوت التلاوة', meter: true, main: 'توقف وابحث', onMain: finish });
+    view('أَسْتَمِعُ الْآنَ…', { text: 'قَرِّبِ الْهَاتِفَ مِنْ صَوْتِ التِّلَاوَةِ', meter: true, main: 'تَوَقَّفْ وَابْحَثْ', onMain: finish });
     $('li-count').textContent = toEastern(SECONDS); navigator.vibrate?.(80);
     tap.port.onmessage = ({ data }) => {
       if (!rec) return;
@@ -114,22 +114,22 @@ export function setupListen({ $, el, num, toEastern, keepAwake, verse, open }) {
   }
 
   async function analyse(samples) {
-    const id = ++run, again = { main: 'إعادة الاستماع', onMain: record, cancel: 'إغلاق' };
+    const id = ++run, again = { main: 'إِعَادَةُ الِاسْتِمَاعِ', onMain: record, cancel: 'إِغْلَاقٌ' };
     navigator.vibrate?.([60, 60, 60]);
-    if (samples.length < MIN_SECONDS * RATE) return view('التسجيل قصير جدًا', { ...again, text: 'استمع بضع ثوانٍ على الأقل.' });
-    view('جارٍ البحث عن الآية…', { progress: 'busy' });
+    if (samples.length < MIN_SECONDS * RATE) return view('التَّسْجِيلُ قَصِيرٌ جِدًّا', { ...again, text: 'اِسْتَمِعْ بِضْعَ ثَوَانٍ عَلَى الْأَقَلِّ.' });
+    view('جَارٍ الْبَحْثُ عَنِ الْآيَةِ…', { progress: 'busy' });
     let r;
     try { r = await recognize(samples); }
-    catch (e) { console.warn('recognize', e); if (id === run) view('حدث خطأ أثناء البحث', again); return; }
+    catch (e) { console.warn('recognize', e); if (id === run) view('حَدَثَ خَطَأٌ أَثْنَاءَ الْبَحْثِ', again); return; }
     finally { rest(); }
     if (id !== run) return;
     console.info('recognized', JSON.stringify(r));
     if (r.confident) { dlg.close(); open(r.results[0]); return; }
-    if (!r.results.length) return view('لم أتعرف على الآية', { ...again, text: 'اقترب من مصدر الصوت وحاول مرة أخرى.' });
-    view('اختر الآية الصحيحة', again);
+    if (!r.results.length) return view('لَمْ أَتَعَرَّفْ عَلَى الْآيَةِ', { ...again, text: 'اِقْتَرِبْ مِنْ مَصْدَرِ الصَّوْتِ وَحَاوِلْ مَرَّةً أُخْرَى.' });
+    view('اِخْتَرِ الْآيَةَ الصَّحِيحَةَ', again);
     $('li-results').replaceChildren(...r.results.map(x => {
       const v = verse(x);
-      const b = el('button', {}, el('div', {}, v.name + ' ', num(x.sura)), el('div', {}, 'الآية ', num(x.aya)), el('span', { className: 'q', textContent: v.text }));
+      const b = el('button', {}, el('div', {}, 'سُورَةُ ' + v.name + ' ', num(x.sura)), el('div', {}, 'الْآيَةُ ', num(x.aya)), el('span', { className: 'q', textContent: v.text }));
       b.onclick = () => { dlg.close(); open(x); };
       return b;
     }));

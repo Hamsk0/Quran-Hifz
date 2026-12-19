@@ -7,7 +7,7 @@ import { setupListen } from './listen.js';
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const MIN = 32, MAX = 140;
-const COLORS = [['أبيض', '#ffffff'], ['أصفر', '#ffe600'], ['أخضر فاتح', '#7dff8a'], ['أزرق سماوي', '#6ff3ff'], ['برتقالي', '#ffb347']];
+const COLORS = [['أَبْيَضُ', '#ffffff'], ['أَصْفَرُ', '#ffe600'], ['أَخْضَرُ فَاتِحٌ', '#7dff8a'], ['أَزْرَقُ سَمَاوِيٌّ', '#6ff3ff'], ['بُرْتُقَالِيٌّ', '#ffb347']];
 const REPEATS = [1, 3, 5, 10];
 
 const reading = READINGS[state.reading] || READINGS.hafs;
@@ -44,7 +44,7 @@ function route() {
     cur = null; player.stop(); keepAwake(false);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     $('reader').hidden = true; $('home').hidden = false;
-    document.title = 'القرآن الكريم';
+    document.title = 'الْقُرْآنُ الْكَرِيمُ';
     renderHome();
   }
 }
@@ -73,14 +73,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && cu
 
 // ---------- Accueil ----------
 function card(label, sura, aya) {
-  const b = el('button', { className: 'card' }, el('span', { textContent: label }), el('b', { textContent: `سورة ${suraOf(sura).name}` }), el('div', {}, 'الآية ', num(aya)));
+  const b = el('button', { className: 'card' }, el('span', { textContent: label }), el('b', { textContent: `سُورَةُ ${suraOf(sura).title}` }), el('div', {}, 'الْآيَةُ ', num(aya)));
   b.onclick = () => open(sura, aya);
   return b;
 }
 function renderHome() {
   const cards = [], f = state.favorite, l = state.last;
-  if (f) cards.push(card('★ السورة التي أحفظها', f, state.lastBySura[f] || 1));
-  if (l && valid(l.sura, l.aya)) cards.push(card('متابعة القراءة', l.sura, l.aya));
+  if (f) cards.push(card('★ السُّورَةُ الَّتِي أَحْفَظُهَا', f, state.lastBySura[f] || 1));
+  if (l && valid(l.sura, l.aya)) cards.push(card('مُتَابَعَةُ الْقِرَاءَةِ', l.sura, l.aya));
   $('cards').replaceChildren(...cards);
   renderList();
 }
@@ -104,10 +104,10 @@ function renderList() {
   $('clear').hidden = !q; $('cards').hidden = !!q.trim(); $('empty').hidden = !!found.length;
   $('list').replaceChildren(...found.map(n => {
     const s = suraOf(n), fav = state.favorite === n;
-    const o = el('button', { className: 'open' }, num(n), el('span', { className: 'name', textContent: s.name }));
+    const o = el('button', { className: 'open' }, num(n), el('span', { className: 'name' }, el('small', { textContent: 'سُورَةُ ' }), s.title));
     o.onclick = () => open(n, 1);
     const st = el('button', { className: 'star', innerHTML: '<svg><use href="#i-star"/></svg>' });
-    st.ariaLabel = `سورة ${s.name}: السورة التي أحفظها`; st.ariaPressed = String(fav);
+    st.ariaLabel = `سُورَةُ ${s.title}: السُّورَةُ الَّتِي أَحْفَظُهَا`; st.ariaPressed = String(fav);
     st.onclick = () => {
       toggleFav(n); const top = st.getBoundingClientRect().top;
       renderHome();
@@ -120,7 +120,7 @@ function renderList() {
 function toggleFav(n) {
   const on = state.favorite !== n;
   save({ favorite: on ? n : null });
-  toast(on ? `سورة ${suraOf(n).name} في أعلى الصفحة الرئيسية` : 'أزيلت السورة من أعلى الصفحة الرئيسية');
+  toast(on ? `سُورَةُ ${suraOf(n).title} فِي أَعْلَى الصَّفْحَةِ الرَّئِيسِيَّةِ` : 'أُزِيلَتِ السُّورَةُ مِنْ أَعْلَى الصَّفْحَةِ الرَّئِيسِيَّةِ');
 }
 $('q').oninput = renderList;
 $('clear').onclick = () => { $('q').value = ''; renderList(); $('q').focus(); };
@@ -148,12 +148,12 @@ function show(sura, aya) {
   $('where').replaceChildren(el('span', { textContent: `S:${d(sura)}` }), el('span', { textContent: `V:${d(aya)}` }));
   $('where').classList.add('on');
   clearTimeout(whereTimer); whereTimer = setTimeout(() => $('where').classList.remove('on'), 3000);
-  $('say').textContent = `سورة ${s.name}، الآية ${toEastern(aya)}`;
+  $('say').textContent = `سُورَةُ ${s.title}، الْآيَةُ ${toEastern(aya)}`;
   $('prev').disabled = !step(-1); $('next').disabled = !step(1);
-  document.title = `سورة ${s.name} - ${toEastern(aya)}`;
+  document.title = `سُورَةُ ${s.title} - ${toEastern(aya)}`;
   fit(); $('area').scrollTop = 0; handsOff = 0;
   if (moved) player.moved();
-  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${s.name} - ${toEastern(aya)}`, artist: reading.reciter, artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${s.title} - ${toEastern(aya)}`, artist: reading.reciter, artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
 }
 // replaceState : un seul retour suffit pour revenir à l'accueil.
 function go(to) { if (!to) return; history.replaceState(null, '', `#${to.sura}/${to.aya}`); show(to.sura, to.aya); }
@@ -174,27 +174,27 @@ const player = createPlayer({
   isContinuous: () => state.continuous,
   next(peek) { const n = cur && step(1, true); if (peek) return n && reading.audio(n.sura, n.aya); go(n); },
   onChange: ({ playing, done }) => {
-    $('play').textContent = playing ? 'إيقاف' : 'استماع';
+    $('play').textContent = playing ? 'إِيقَافٌ' : 'اِسْتِمَاعٌ';
     renderRepeat(playing ? done + 1 : 0);
   },
-  onError: () => toast('تعذر تشغيل التلاوة. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.'),
+  onError: () => toast('تَعَذَّرَ تَشْغِيلُ التِّلَاوَةِ. تَحَقَّقْ مِنَ الِاتِّصَالِ بِالْإِنْتَرْنِتِ ثُمَّ حَاوِلْ مَرَّةً أُخْرَى.'),
 });
 // Options : seulement après un appui prolongé.
 let turn = 0;
 function renderRepeat(now = turn) {
   turn = now;
   const n = state.repeat;
-  $('repeat-title').textContent = turn && n > 1 ? `التكرار: ${toEastern(Math.min(turn, n))} من ${toEastern(n)}` : 'التكرار';
+  $('repeat-title').textContent = turn && n > 1 ? `التَّكْرَارُ: ${toEastern(Math.min(turn, n))} مِنْ ${toEastern(n)}` : 'التَّكْرَارُ';
   [...$('repeats').children].forEach((b, i) => b.ariaChecked = String(REPEATS[i] === n));
 }
 $('repeats').append(...REPEATS.map(n => {
-  const b = el('button', { textContent: '×' + toEastern(n), ariaLabel: n === 1 ? 'مرة واحدة' : `${toEastern(n)} مرات`, onclick() { save({ repeat: n }); renderRepeat(); } });
+  const b = el('button', { textContent: '×' + toEastern(n), ariaLabel: n === 1 ? 'مَرَّةً وَاحِدَةً' : `${toEastern(n)} مَرَّاتٍ`, onclick() { save({ repeat: n }); renderRepeat(); } });
   b.setAttribute('role', 'radio');
   return b;
 }));
-function renderCont() { $('cont').ariaChecked = String(state.continuous); $('cont').querySelector('b').textContent = state.continuous ? 'مفعلة' : 'متوقفة'; }
+function renderCont() { $('cont').ariaChecked = String(state.continuous); $('cont').querySelector('b').textContent = state.continuous ? 'مُفَعَّلَةٌ' : 'مُتَوَقِّفَةٌ'; }
 $('cont').onclick = () => { save({ continuous: !state.continuous }); renderCont(); };
-function renderFav() { $('fav').textContent = state.favorite === cur.sura ? 'إزالة من السورة التي أحفظها' : 'اجعلها السورة التي أحفظها'; }
+function renderFav() { $('fav').textContent = state.favorite === cur.sura ? 'لَمْ أَعُدْ أَحْفَظُ هَذِهِ السُّورَةَ' : 'اِجْعَلْهَا السُّورَةَ الَّتِي أَحْفَظُهَا'; }
 function openOptions() {
   if (!cur || document.querySelector('dialog[open]')) return;
   renderRepeat(); renderFav(); $('options').showModal(); $('options').scrollTop = 0;
@@ -223,7 +223,7 @@ player.audio.addEventListener('timeupdate', () => {
 $('pick').onclick = () => {
   $('options').close();
   $('grid').replaceChildren(...suraOf(cur.sura).ayat.map((_, i) => {
-    const b = el('button', { ariaLabel: `الآية ${toEastern(i + 1)}` }, num(i + 1));
+    const b = el('button', { ariaLabel: `الْآيَةُ ${toEastern(i + 1)}` }, num(i + 1));
     if (i + 1 === cur.aya) b.setAttribute('aria-current', 'true');
     b.onclick = () => { $('verses').close(); go({ sura: cur.sura, aya: i + 1 }); player.play(true); };
     return b;
@@ -277,7 +277,7 @@ function applySize() {
 function renderSettings() {
   $('size').value = state.size; applySize();
   $('western').ariaChecked = String(state.western);
-  $('western').querySelector('b').textContent = state.western ? 'مفعل' : 'متوقف';
+  $('western').querySelector('b').textContent = state.western ? 'مُفَعَّلٌ' : 'مُتَوَقِّفٌ';
   document.documentElement.style.setProperty('--text', state.color);
   $('colors').replaceChildren(...COLORS.map(([name, c]) => {
     const b = el('button', {}, el('i'), name);
@@ -286,7 +286,7 @@ function renderSettings() {
     return b;
   }));
 }
-$('colors').setAttribute('role', 'radiogroup'); $('colors').ariaLabel = 'لون النص';
+$('colors').setAttribute('role', 'radiogroup'); $('colors').ariaLabel = 'لَوْنُ النَّصِّ';
 $('sample').textContent = quran.suras[0].ayat[1];
 $('size').oninput = () => { save({ size: +$('size').value }); applySize(); };
 $('western').onclick = () => { save({ western: !state.western }); renderSettings(); renderHome(); };
@@ -294,12 +294,12 @@ $('open-settings').onclick = async () => {
   renderSettings(); $('settings').showModal(); $('settings').scrollTop = 0;
   $('model-row').hidden = !await listen.hasModel();
 };
-$('model-del').onclick = async () => { await listen.deleteModel(); $('model-row').hidden = true; toast('حُذف النموذج من الهاتف.'); };
+$('model-del').onclick = async () => { await listen.deleteModel(); $('model-row').hidden = true; toast('حُذِفَ النَّمُوذَجُ مِنَ الْهَاتِفِ.'); };
 
 // ---------- Micro (accueil uniquement) ----------
 const listen = setupListen({
   $, el, num, toEastern, keepAwake,
-  verse: r => ({ name: suraOf(r.sura).name, text: suraOf(r.sura).ayat[r.aya - 1] }),
+  verse: r => ({ name: suraOf(r.sura).title, text: suraOf(r.sura).ayat[r.aya - 1] }),
   open: r => open(r.sura, r.aya),
 });
 $('mic').onclick = () => listen.start();

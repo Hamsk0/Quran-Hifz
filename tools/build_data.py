@@ -22,9 +22,16 @@ for i in range(1, 114):
     assert w[0].startswith('ب') and verses[i][0]
 assert len(basmalas) == 112
 bas = {i+1: b for i, b in zip([i for i in range(1, 114) if i != 8], basmalas)}
+# Noms entièrement vocalisés, au génitif car affichés après « سُورَةُ ». Vérifiés lettre à lettre avec Tanzil.
+import os
+titles = open(os.path.join(os.path.dirname(__file__), 'titles.txt'), encoding='utf-8').read().split('\n')[:114]
+plain = lambda t: re.sub('[\u064b-\u0653\u0670]', '', t)
+# Les métadonnées de Tanzil ont des hamzas fautives (ابراهيم، الانسان، الإنفطار، الإنشقاق) : nos noms font foi.
+bare = lambda t: re.sub('[أإآ]', 'ا', plain(t))
+assert [bare(t) for t in titles] == [bare(x[2]) for x in sura]
 notice = '\n'.join(l for l in raw.splitlines() if l.startswith('#'))
 json.dump({'id': 'hafs', 'name': 'حفص عن عاصم', 'source': 'Tanzil Project - https://tanzil.net', 'notice': notice,
   'basmala': verses[0][0], 'basmalaVariants': {k: v for k, v in bas.items() if v != verses[0][0]},
-  'suras': [{'name': x[2], 'ayat': v} for x, v in zip(sura, verses)]},
+  'suras': [{'name': plain(t), 'title': t, 'ayat': v} for t, v in zip(titles, verses)]},
   open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('ok', len(set(basmalas)), {k for k, v in bas.items() if v != verses[0][0]})

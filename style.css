@@ -57,7 +57,7 @@ a { color: #64d2ff; }
 #verse .basmala { display: block; font-size: .62em; padding-bottom: .5em; margin-bottom: .25em; background: linear-gradient(90deg, #0000, #8e8e93 25% 75%, #0000) bottom center / 70% 3px no-repeat; }
 /* Mot récité : voile bleu transparent, d'une seule teinte, derrière le texte ; visible avec toutes les couleurs de texte proposées. */
 #verse { position: relative; isolation: isolate; }
-#here { position: absolute; z-index: -1; background: rgb(60 135 255 / .4); border-radius: .16em; pointer-events: none; }
+#here { position: absolute; z-index: -1; background: rgb(60 135 255 / .27); border-radius: .16em; pointer-events: none; }
 #where { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top) + 6px); left: 50%; transform: translateX(-50%); display: flex; gap: .8em; padding: 2px 14px; border-radius: 14px; background: #000; color: var(--accent); font-size: 1.4rem; line-height: 1.5; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .5s; }
 #where.on { opacity: 1; transition: none; }
 #repeats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

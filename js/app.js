@@ -325,7 +325,7 @@ $('model-del').onclick = async () => { await listen.deleteModel(); $('model-row'
 
 // ---------- Micro (accueil uniquement) ----------
 const listen = setupListen({
-  $, el, num, toEastern, keepAwake,
+  $, el, num, keepAwake,
   verse: r => ({ name: suraOf(r.sura).title, text: suraOf(r.sura).ayat[r.aya - 1] }),
   open: r => open(r.sura, r.aya),
 });

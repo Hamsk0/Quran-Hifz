@@ -1,7 +1,7 @@
 # القرآن الكريم — lecture du Coran en très grand
 
 Appli web installable (PWA) pour lire, écouter et apprendre le Coran verset par verset, pensée pour la malvoyance.
-Menus en français ; Coran, noms des sourates et fenêtre du micro en arabe. Aucun compte, aucun serveur, aucune clé : les réglages et la voix captée restent sur le téléphone.
+Menus en français ; Coran et noms des sourates en arabe. Aucun compte, aucun serveur, aucune clé : les réglages et la voix captée restent sur le téléphone.
 
 ## Publier sur GitHub Pages
 

@@ -33,6 +33,7 @@ a { color: #64d2ff; }
 .search input::placeholder { color: #c7c7cc; opacity: 1; }
 .mic { background: var(--accent); border-color: var(--accent); color: #000; }
 #cards { display: grid; gap: 14px; margin: 14px 0 22px; }
+.card > [dir=ltr] { text-align: right; }
 .card { width: 100%; text-align: start; padding: 14px 18px; border: 4px solid var(--accent); }
 .card > span { display: block; color: var(--accent); }
 .card b { font-size: 2.1rem; }
@@ -58,6 +59,11 @@ a { color: #64d2ff; }
 /* Mot récité : voile bleu transparent, d'une seule teinte, derrière le texte ; visible avec toutes les couleurs de texte proposées. */
 #verse { position: relative; isolation: isolate; }
 #here { position: absolute; z-index: -1; background: rgb(60 135 255 / .27); border-radius: .16em; pointer-events: none; }
+/* Partie du verset à apprendre : le reste est grisé. */
+::highlight(rest) { color: #77777c; }
+#part { display: grid; gap: 12px; }
+#part:not(:has(button:not([hidden]))) { display: none; }
+#part b { font: 400 2.2rem/1.9 "Amiri Quran", serif; color: var(--accent); margin-inline-start: .3em; }
 #where { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top) + 6px); left: 50%; transform: translateX(-50%); display: flex; gap: .8em; padding: 2px 14px; border-radius: 14px; background: #000; color: var(--accent); font-size: 1.4rem; line-height: 1.5; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .5s; }
 #where.on { opacity: 1; transition: none; }
 #repeats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -114,6 +120,9 @@ details a { display: inline-block; min-height: 48px; }
   #list-title { display: none; } #list { gap: 10px; margin: 6px 0; }
   #list .open, #list .star { min-height: 72px; } #list .open { padding: 0 14px; }
   #repeats { grid-template-columns: repeat(4, 1fr); }
+  #part { grid-template-columns: 1fr 1fr; } #whole { grid-column: 1 / -1; } #part b { font-size: 1.7rem; line-height: 1.7; }
+  #options h2 { font-size: 1.4rem; line-height: 1.3; } #repeats button { min-height: 60px; padding: 0; font-size: 1.8rem; line-height: 1.4; }
+  #until, #from { font-size: 1.2rem; line-height: 1.3; padding: 2px 8px; }
   dialog { padding: 12px 16px 20px; } dialog[open] { gap: 12px; }
   #listen[open] { display: grid; grid-template-columns: 1fr 1fr; align-content: safe center; }
   #listen:has(#li-meter:not([hidden])) #li-text { display: none; }

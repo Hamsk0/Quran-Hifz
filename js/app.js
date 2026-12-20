@@ -1,6 +1,6 @@
 import { READINGS } from './readings.js';
 import { state, save } from './store.js';
-import { toEastern, toWestern, skeleton } from './text.js';
+import { toEastern, toWestern, skeleton, latin } from './text.js';
 import { createPlayer } from './player.js';
 import { createFollow } from './follow.js';
 import { setupListen } from './listen.js';
@@ -8,12 +8,12 @@ import { setupListen } from './listen.js';
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const MIN = 32, MAX = 140;
-const COLORS = [['أَبْيَضُ', '#ffffff'], ['أَصْفَرُ', '#ffe600'], ['أَخْضَرُ فَاتِحٌ', '#7dff8a'], ['أَزْرَقُ سَمَاوِيٌّ', '#6ff3ff'], ['بُرْتُقَالِيٌّ', '#ffb347']];
+const COLORS = [['Blanc', '#ffffff'], ['Jaune', '#ffe600'], ['Vert clair', '#7dff8a'], ['Bleu ciel', '#6ff3ff'], ['Orange', '#ffb347']];
 const REPEATS = [1, 3, 5, 10];
 
 const reading = READINGS[state.reading] || READINGS.hafs;
 const quran = await (await fetch(reading.text)).json();
-const keys = quran.suras.map(s => skeleton(s.name));
+const keys = quran.suras.map(s => skeleton(s.name)), latinKeys = quran.suras.map(s => latin(s.latin));
 let cur = null; // { sura, aya } sur l'écran de lecture
 
 // ---------- Outils ----------
@@ -59,14 +59,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && cu
 
 // ---------- Accueil ----------
 function card(label, sura, aya) {
-  const b = el('button', { className: 'card' }, el('span', { textContent: label }), el('b', { textContent: `سُورَةُ ${suraOf(sura).title}` }), el('div', {}, 'الْآيَةُ ', num(aya)));
+  const b = el('button', { className: 'card' }, el('span', { textContent: label, lang: 'fr', dir: 'ltr' }), el('b', { textContent: `سُورَةُ ${suraOf(sura).title}` }), el('div', { lang: 'fr', dir: 'ltr' }, 'Verset ', num(aya)));
   b.onclick = () => open(sura, aya);
   return b;
 }
 function renderHome() {
   const cards = [], f = state.favorite, l = state.last;
-  if (f) cards.push(card('★ السُّورَةُ الَّتِي أَحْفَظُهَا', f, state.lastBySura[f] || 1));
-  if (l && valid(l.sura, l.aya)) cards.push(card('مُتَابَعَةُ الْقِرَاءَةِ', l.sura, l.aya));
+  if (f) cards.push(card('★ Sourate que j’apprends', f, state.lastBySura[f] || 1));
+  if (l && valid(l.sura, l.aya)) cards.push(card('Continuer la lecture', l.sura, l.aya));
   $('cards').replaceChildren(...cards);
   renderList();
 }
@@ -77,6 +77,13 @@ function findSuras(text) {
   if (d) {
     const n = +d[0];
     return all.filter(i => String(i).startsWith(n)).sort((a, b) => (b === n) - (a === n) || a - b);
+  }
+  if (/[a-z]/i.test(t)) {
+    // Nom écrit en lettres latines : « baqara », « Yacine », « al moulk »…
+    const k = latin(t), bones = x => x.replace(/[aeiou]/g, ''), b = bones(k);
+    if (!k) return all;
+    const rank = n => n === k ? 0 : n.startsWith(k) ? 1 : n.includes(k) ? 3 : b.length < 2 ? 9 : bones(n) === b ? 2 : bones(n).startsWith(b) ? 4 : 9;
+    return latinKeys.map((n, i) => [rank(n), i + 1]).filter(x => x[0] < 9).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(x => x[1]);
   }
   const k = skeleton(t).replace(/^سوره?\s*/, '');
   if (!k) return /^سور/.test(skeleton(t)) ? all : [];
@@ -93,7 +100,7 @@ function renderList() {
     const o = el('button', { className: 'open' }, num(n), el('span', { className: 'name' }, el('small', { textContent: 'سُورَةُ ' }), s.title));
     o.onclick = () => open(n, 1);
     const st = el('button', { className: 'star', innerHTML: '<svg><use href="#i-star"/></svg>' });
-    st.ariaLabel = `سُورَةُ ${s.title}: السُّورَةُ الَّتِي أَحْفَظُهَا`; st.ariaPressed = String(fav);
+    st.ariaLabel = `Sourate ${s.latin} : sourate que j’apprends`; st.lang = 'fr'; st.ariaPressed = String(fav);
     st.onclick = () => {
       toggleFav(n); const top = st.getBoundingClientRect().top;
       renderHome();
@@ -106,9 +113,11 @@ function renderList() {
 function toggleFav(n) {
   const on = state.favorite !== n;
   save({ favorite: on ? n : null });
-  toast(on ? `سُورَةُ ${suraOf(n).title} فِي أَعْلَى الصَّفْحَةِ الرَّئِيسِيَّةِ` : 'أُزِيلَتِ السُّورَةُ مِنْ أَعْلَى الصَّفْحَةِ الرَّئِيسِيَّةِ');
+  toast(on ? `La sourate ${suraOf(n).latin} est maintenant en haut de l’accueil.` : 'La sourate n’est plus en haut de l’accueil.');
 }
 $('q').oninput = renderList;
+const hint = () => { $('q').placeholder = innerWidth < 420 ? 'N° ou nom' : 'Numéro ou nom de la sourate'; };
+hint(); addEventListener('resize', hint);
 $('clear').onclick = () => { $('q').value = ''; renderList(); $('q').focus(); };
 $('search').onsubmit = e => { e.preventDefault(); const f = findSuras($('q').value); if ($('q').value.trim() && f.length) open(f[0], 1); };
 
@@ -138,6 +147,8 @@ function show(sura, aya) {
   $('say').textContent = `سُورَةُ ${s.title}، الْآيَةُ ${toEastern(aya)}`;
   $('prev').disabled = !step(-1); $('next').disabled = !step(1);
   document.title = `سُورَةُ ${s.title} - ${toEastern(aya)}`;
+  if (state.part && (state.part.sura !== sura || state.part.aya !== aya || state.part.to >= follow.count)) save({ part: null });
+  follow.limit(state.part);
   fit(); $('area').scrollTop = 0; handsOff = 0;
   if (moved) player.moved();
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${s.title} - ${toEastern(aya)}`, artist: reading.reciter, artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
@@ -159,21 +170,22 @@ addEventListener('resize', () => cur && fit());
 const player = createPlayer({
   url: () => reading.audio(cur.sura, cur.aya),
   getRepeat: () => state.repeat,
-  isContinuous: () => state.continuous,
+  getPart: () => cur && state.part && follow.span(state.part.from, state.part.to),
+  isContinuous: () => state.continuous && !state.part,
   next(peek) { const n = cur && step(1, true); if (peek) return n && reading.audio(n.sura, n.aya); go(n); },
-  onChange: ({ playing, done }) => {
-    $('play').textContent = playing ? 'إِيقَافٌ' : 'اِسْتِمَاعٌ';
+  onChange: ({ playing, done, over }) => {
+    $('play').textContent = playing ? 'Pause' : 'Écouter';
     renderRepeat(playing ? done + 1 : 0);
-    if (!playing && player.audio.ended) follow.clear();
+    if (over) follow.clear();
   },
-  onError: () => toast('تَعَذَّرَ تَشْغِيلُ التِّلَاوَةِ. تَحَقَّقْ مِنَ الِاتِّصَالِ بِالْإِنْتَرْنِتِ ثُمَّ حَاوِلْ مَرَّةً أُخْرَى.'),
+  onError: () => toast('Lecture impossible. Vérifie la connexion internet, puis réessaie.'),
 });
 // Options : seulement après un appui prolongé.
 let turn = 0;
 function renderRepeat(now = turn) {
   turn = now;
   const n = state.repeat;
-  $('repeat-title').textContent = turn && n > 1 ? `التَّكْرَارُ: ${toEastern(Math.min(turn, n))} مِنْ ${toEastern(n)}` : 'التَّكْرَارُ';
+  $('repeat-title').textContent = turn && n > 1 ? `Répétition : ${toEastern(Math.min(turn, n))} sur ${toEastern(n)}` : 'Répétition';
   [...$('repeats').children].forEach((b, i) => b.ariaChecked = String(REPEATS[i] === n));
 }
 $('repeats').append(...REPEATS.map(n => {
@@ -181,14 +193,30 @@ $('repeats').append(...REPEATS.map(n => {
   b.setAttribute('role', 'radio');
   return b;
 }));
-function renderCont() { $('cont').ariaChecked = String(state.continuous); $('cont').querySelector('b').textContent = state.continuous ? 'مُفَعَّلَةٌ' : 'مُتَوَقِّفَةٌ'; }
+function renderCont() { $('cont').ariaChecked = String(state.continuous); $('cont').querySelector('b').textContent = state.continuous ? 'Oui' : 'Non'; }
 $('cont').onclick = () => { save({ continuous: !state.continuous }); renderCont(); };
-function renderFav() { $('fav').textContent = state.favorite === cur.sura ? 'لَمْ أَعُدْ أَحْفَظُ هَذِهِ السُّورَةَ' : 'اِجْعَلْهَا السُّورَةَ الَّتِي أَحْفَظُهَا'; }
-function openOptions() {
-  if (!cur || document.querySelector('dialog[open]')) return;
-  renderRepeat(); renderFav(); $('options').showModal(); $('options').scrollTop = 0;
+function renderFav() { $('fav').textContent = state.favorite === cur.sura ? 'Je n’apprends plus cette sourate' : 'J’apprends cette sourate'; }
+// Apprendre un long verset par parties : l'appui prolongé désigne un mot, où la lecture s'arrête ou commence.
+let heldWord = -1;
+function renderPart() {
+  const on = heldWord >= 0 && follow.active && follow.count > 1;
+  $('until').hidden = $('from').hidden = !on; $('whole').hidden = !state.part;
+  if (on) for (const id of ['until', 'from']) $(id).querySelector('b').textContent = follow.word(heldWord);
 }
-$('more').onclick = openOptions;
+function setPart(from, to) {
+  const all = from <= 0 && to >= follow.count - 1;
+  save({ part: all ? null : { ...cur, from, to } });
+  follow.limit(state.part); $('options').close(); handsOff = 0; player.play(true);
+}
+$('until').onclick = () => setPart(state.part && state.part.from <= heldWord ? state.part.from : 0, heldWord);
+$('from').onclick = () => setPart(heldWord, state.part && state.part.to >= heldWord ? state.part.to : follow.count - 1);
+$('whole').onclick = () => setPart(0, Infinity);
+function openOptions(point) {
+  if (!cur || document.querySelector('dialog[open]')) return;
+  heldWord = point ? follow.wordAt(point.x, point.y) : -1;
+  renderPart(); renderRepeat(); renderFav(); $('options').showModal(); $('options').scrollTop = 0;
+}
+$('more').onclick = () => openOptions();
 $('play').onclick = () => player.toggle();
 $('next').onclick = () => go(step(1));
 $('prev').onclick = () => go(step(-1));
@@ -212,7 +240,7 @@ const follow = createFollow({ audio: player.audio, box: here, onMove: b => {
   scrollToY(a.scrollTop + b.getBoundingClientRect().top - a.getBoundingClientRect().top - (a.clientHeight - b.offsetHeight) * .4);
 } });
 let times = null;
-fetch(reading.times).then(r => r.ok ? r.json() : null).then(t => { times = t; if (t && cur) follow.set([...$('verse').childNodes].find(n => n.nodeType === 3), t[cur.sura - 1][cur.aya - 1]); }).catch(() => {});
+fetch(reading.times).then(r => r.ok ? r.json() : null).then(t => { times = t; if (t && cur) { follow.set([...$('verse').childNodes].find(n => n.nodeType === 3), t[cur.sura - 1][cur.aya - 1]); follow.limit(state.part); } }).catch(() => {});
 player.audio.addEventListener('timeupdate', () => {
   const a = $('area'), over = a.scrollHeight - a.clientHeight, { currentTime: t, duration: d } = player.audio;
   if (player.playing && !follow.active && over > 10 && d) scrollToY(t / d * a.scrollHeight - a.clientHeight * .4);
@@ -222,7 +250,7 @@ player.audio.addEventListener('timeupdate', () => {
 $('pick').onclick = () => {
   $('options').close();
   $('grid').replaceChildren(...suraOf(cur.sura).ayat.map((_, i) => {
-    const b = el('button', { ariaLabel: `الْآيَةُ ${toEastern(i + 1)}` }, num(i + 1));
+    const b = el('button', { ariaLabel: `Verset ${i + 1}` }, num(i + 1));
     if (i + 1 === cur.aya) b.setAttribute('aria-current', 'true');
     b.onclick = () => { $('verses').close(); go({ sura: cur.sura, aya: i + 1 }); player.play(true); };
     return b;
@@ -234,12 +262,12 @@ $('pick').onclick = () => {
 // Gestes : toucher = écouter, glisser = verset suivant/précédent, pincer = taille, appui prolongé = options.
 const area = $('area');
 let t0 = null, pinch = null, gesture = false, held = false, holdTimer;
-function hold() { clearTimeout(holdTimer); if (held) return; held = gesture = true; t0 = null; navigator.vibrate?.(40); openOptions(); }
+function hold(point) { clearTimeout(holdTimer); if (held) return; held = gesture = true; t0 = null; navigator.vibrate?.(40); openOptions(point); }
 const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
 area.addEventListener('touchstart', e => {
   handsOff = Date.now() + 6000; clearTimeout(holdTimer); held = false;
   if (e.touches.length === 2) { pinch = { d: dist(e.touches), size: state.size }; t0 = null; gesture = true; }
-  else if (e.touches.length === 1) { t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY }; gesture = false; holdTimer = setTimeout(hold, 600); }
+  else if (e.touches.length === 1) { t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY }; gesture = false; const point = t0; holdTimer = setTimeout(() => hold(point), 600); }
 }, { passive: true });
 area.addEventListener('touchmove', e => {
   if (t0 && Math.hypot(e.touches[0].clientX - t0.x, e.touches[0].clientY - t0.y) > 12) clearTimeout(holdTimer);
@@ -258,7 +286,7 @@ area.addEventListener('touchend', e => {
   // Sens du moushaf : la page suivante vient de la gauche, on glisse donc vers la droite.
   if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 1.5) { gesture = true; go(step(x > 0 ? 1 : -1)); }
 });
-area.addEventListener('contextmenu', e => { e.preventDefault(); if (!pinch) hold(); });
+area.addEventListener('contextmenu', e => { e.preventDefault(); if (!pinch) hold({ x: e.clientX, y: e.clientY }); });
 area.addEventListener('mousedown', () => { held = false; });
 area.addEventListener('touchcancel', () => { clearTimeout(holdTimer); t0 = null; if (pinch) { pinch = null; save({}); } });
 area.addEventListener('click', () => { if (gesture) { gesture = false; return; } handsOff = 0; player.toggle(); });
@@ -276,7 +304,7 @@ function applySize() {
 function renderSettings() {
   $('size').value = state.size; applySize();
   $('western').ariaChecked = String(state.western);
-  $('western').querySelector('b').textContent = state.western ? 'مُفَعَّلٌ' : 'مُتَوَقِّفٌ';
+  $('western').querySelector('b').textContent = state.western ? 'Oui' : 'Non';
   document.documentElement.style.setProperty('--text', state.color);
   $('colors').replaceChildren(...COLORS.map(([name, c]) => {
     const b = el('button', {}, el('i'), name);
@@ -285,7 +313,7 @@ function renderSettings() {
     return b;
   }));
 }
-$('colors').setAttribute('role', 'radiogroup'); $('colors').ariaLabel = 'لَوْنُ النَّصِّ';
+$('colors').setAttribute('role', 'radiogroup'); $('colors').ariaLabel = 'Couleur du texte';
 $('sample').textContent = quran.suras[0].ayat[1];
 $('size').oninput = () => { save({ size: +$('size').value }); applySize(); };
 $('western').onclick = () => { save({ western: !state.western }); renderSettings(); renderHome(); };
@@ -293,7 +321,7 @@ $('open-settings').onclick = async () => {
   renderSettings(); $('settings').showModal(); $('settings').scrollTop = 0;
   $('model-row').hidden = !await listen.hasModel();
 };
-$('model-del').onclick = async () => { await listen.deleteModel(); $('model-row').hidden = true; toast('حُذِفَ النَّمُوذَجُ مِنَ الْهَاتِفِ.'); };
+$('model-del').onclick = async () => { await listen.deleteModel(); $('model-row').hidden = true; toast('Le modèle est supprimé du téléphone.'); };
 
 // ---------- Micro (accueil uniquement) ----------
 const listen = setupListen({

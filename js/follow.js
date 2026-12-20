@@ -14,7 +14,7 @@ export function timeline(codes) {
 }
 
 export function createFollow({ audio, box, onMove }) {
-  let node = null, words = [], line = [], at = -1, frame = 0;
+  let node = null, words = [], line = [], at = -1, frame = 0, last = Infinity;
 
   function place() {
     if (at < 0) { box.hidden = true; return; }
@@ -27,7 +27,7 @@ export function createFollow({ audio, box, onMove }) {
   }
   function update() {
     let n = line.length ? line[0][1] : -1;
-    for (const [t, i] of line) { if (t > audio.currentTime) break; n = i; }
+    for (const [t, i] of line) { if (t > audio.currentTime || t >= last) break; n = i; }
     if (n === at) return;
     at = n; place();
     if (at >= 0) onMove(box);
@@ -37,8 +37,44 @@ export function createFollow({ audio, box, onMove }) {
   audio.addEventListener('playing', () => { if (!frame) loop(); });
   audio.addEventListener('pause', stop);
 
+  // Passage le plus court qui va du mot « from » au mot « to » (le récitateur relit parfois quelques mots).
+  function span(from, to) {
+    let best = null;
+    line.forEach(([t, i], a) => {
+      if (i !== from) return;
+      for (let b = a; b < line.length; b++) if (line[b][1] === to) {
+        const end = line[b + 1]?.[0] ?? Infinity;
+        if (!best || end - t < best.end - best.start) best = { start: from ? Math.max(0, t - .04) : 0, end };
+        break;
+      }
+    });
+    return best;
+  }
+  const centre = i => { const r = document.createRange(); r.setStart(node, words[i][0]); r.setEnd(node, words[i][1]); return r.getBoundingClientRect(); };
+
   return {
-    place,
+    place, span,
+    get count() { return words.length; },
+    word: i => node.data.slice(...words[i]),
+    // Mot sous le doigt, ou le plus proche sur la même ligne.
+    wordAt(x, y) {
+      let best = -1, d = Infinity;
+      words.forEach((_, i) => {
+        const r = centre(i), dx = Math.max(r.left - x, x - r.right, 0), dy = Math.abs((r.top + r.bottom) / 2 - y), k = dx + dy * 3;
+        if (k < d) { d = k; best = i; }
+      });
+      return best;
+    },
+    // Partie à écouter : le reste du verset est grisé, sans toucher au texte.
+    limit(part) {
+      last = part ? span(part.from, part.to)?.end ?? Infinity : Infinity;
+      if (!window.CSS?.highlights) return;
+      CSS.highlights.delete('rest');
+      if (!part) return;
+      const a = new Range(), b = new Range();
+      a.setStart(node, 0); a.setEnd(node, words[part.from][0]); b.setStart(node, words[part.to][1]); b.setEnd(node, node.length);
+      CSS.highlights.set('rest', new Highlight(a, b));
+    },
     get active() { return line.length > 0; },
     // Nouveau verset à l'écran. Sans minutage complet, pas de repère plutôt qu'un repère faux.
     set(textNode, codes) {

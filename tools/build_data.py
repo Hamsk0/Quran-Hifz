@@ -11,7 +11,7 @@ for line in raw.splitlines():
         s, a, t = int(m[1]), int(m[2]), m[3]
         assert len(verses[s-1]) == a-1
         verses[s-1].append(t)
-sura = re.findall(r"^\s*\[(\d+), (\d+), \d+, \d+, '([^']+)', \"[^\"]+\", '[^']*', '(Meccan|Medinan)'\]", open(meta, encoding='utf-8').read(), re.M)
+sura = re.findall(r"^\s*\[(\d+), (\d+), \d+, \d+, '([^']+)', \"([^\"]+)\", '[^']*', '(Meccan|Medinan)'\]", open(meta, encoding='utf-8').read(), re.M)
 assert len(sura) == 114 and sum(map(len, verses)) == 6236
 assert [int(x[1]) for x in sura] == [len(v) for v in verses]
 basmalas = []
@@ -32,6 +32,6 @@ assert [bare(t) for t in titles] == [bare(x[2]) for x in sura]
 notice = '\n'.join(l for l in raw.splitlines() if l.startswith('#'))
 json.dump({'id': 'hafs', 'name': 'حفص عن عاصم', 'source': 'Tanzil Project - https://tanzil.net', 'notice': notice,
   'basmala': verses[0][0], 'basmalaVariants': {k: v for k, v in bas.items() if v != verses[0][0]},
-  'suras': [{'name': plain(t), 'title': t, 'ayat': v} for t, v in zip(titles, verses)]},
+  'suras': [{'name': plain(t), 'title': t, 'latin': x[3], 'ayat': v} for t, v, x in zip(titles, verses, sura)]},
   open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('ok', len(set(basmalas)), {k for k, v in bas.items() if v != verses[0][0]})

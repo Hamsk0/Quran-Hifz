@@ -1,6 +1,6 @@
 import { READINGS } from './readings.js';
 import { state, save } from './store.js';
-import { toEastern, toWestern, skeleton, latin } from './text.js';
+import { toEastern, toWestern, skeleton, latin, forFont } from './text.js';
 import { createPlayer } from './player.js';
 import { createFollow } from './follow.js';
 import { setupListen } from './listen.js';
@@ -137,8 +137,8 @@ function show(sura, aya) {
   const s = suraOf(sura);
   save({ last: cur, lastBySura: { ...state.lastBySura, [sura]: aya } });
   const v = $('verse'); v.replaceChildren();
-  if (aya === 1 && sura !== 1 && sura !== 9) v.append(el('span', { className: 'basmala', textContent: quran.basmalaVariants[sura] || quran.basmala }));
-  const text = new Text(s.ayat[aya - 1]);
+  if (aya === 1 && sura !== 1 && sura !== 9) v.append(el('span', { className: 'basmala', textContent: forFont(quran.basmalaVariants[sura] || quran.basmala) }));
+  const text = new Text(forFont(s.ayat[aya - 1]));
   v.append(text, here); follow.set(text, times?.[sura - 1][aya - 1]);
   const d = state.western ? String : toEastern;
   $('where').replaceChildren(el('span', { textContent: `S:${d(sura)}` }), el('span', { textContent: `V:${d(aya)}` }));
@@ -314,7 +314,7 @@ function renderSettings() {
   }));
 }
 $('colors').setAttribute('role', 'radiogroup'); $('colors').ariaLabel = 'Couleur du texte';
-$('sample').textContent = quran.suras[0].ayat[1];
+$('sample').textContent = forFont(quran.suras[0].ayat[1]);
 $('size').oninput = () => { save({ size: +$('size').value }); applySize(); };
 $('western').onclick = () => { save({ western: !state.western }); renderSettings(); renderHome(); };
 $('open-settings').onclick = async () => {
@@ -326,7 +326,7 @@ $('model-del').onclick = async () => { await listen.deleteModel(); $('model-row'
 // ---------- Micro (accueil uniquement) ----------
 const listen = setupListen({
   $, el, num, keepAwake,
-  verse: r => ({ name: suraOf(r.sura).title, text: suraOf(r.sura).ayat[r.aya - 1] }),
+  verse: r => ({ name: suraOf(r.sura).title, text: forFont(suraOf(r.sura).ayat[r.aya - 1]) }),
   open: r => open(r.sura, r.aya),
 });
 $('mic').onclick = () => listen.start();

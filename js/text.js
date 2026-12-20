@@ -17,3 +17,12 @@ export function latin(s) {
     .replace(/ch/g, 's').replace(/c(?=[eiy])/g, 's').replace(/[cq]/g, 'k').replace(/ph/g, 'f').replace(/ou|oo|w/g, 'u').replace(/dj/g, 'j')
     .replace(/h/g, '').replace(/y/g, 'i').replace(/ee/g, 'i').replace(/(.)\1+/g, '$1');
 }
+
+// Le texte de Médine est codé pour sa propre police : ici, le même dessin avec la nôtre.
+// Tanwin décalés (Médine emploie 0657, 065E, 0656), rond des lettres muettes, petit « sîn » sous le « sâd » de 52:37,
+// « yâ » final sans points, espace avant les signes d'arrêt. Le trait au-dessus des mots de prosternation (06E4) n'est pas affiché :
+// notre police le dessinerait comme un allongement, ce qui ferait mal lire.
+const OPEN = { '\u0657': '\u08f0', '\u065e': '\u08f1', '\u0656': '\u08f2', '\u0652': '\u06df', '\u00a0': ' ', '\u06e4': '' };
+export const forFont = s => s.replace(/[\u0657\u065e\u0656\u0652\u00a0\u06e4]/g, c => OPEN[c]).replace(/ص\u06dc(?=\u064eي)/g, 'ص\u06e3')
+  .replace(/ي(?=[^ء-ي\u0671\u0640]*(?:[\s\u0621]|$))/g, 'ى')
+  .replace(/[\u06d6-\u06db\u06e9]|(?<!ص\u064f?)\u06dc/g, ' $&');

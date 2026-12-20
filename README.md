@@ -43,7 +43,7 @@ La nouvelle version apparaît à la deuxième ouverture.
 ## Sources et licences
 
 - **Texte** : Complexe du Roi Fahd (Médine), texte Hafs version 20, publié par [QuranEnc.com](https://quranenc.com), recopié sans modification dans `data/quran-hafs.json`. `forFont` (`js/text.js`) ne change que le codage de quelques signes au moment de l'affichage, pour la police Amiri Quran. Noms de sourates en lettres latines : métadonnées de [Tanzil](https://tanzil.net).
-- **Police** : [Amiri Quran](https://github.com/aliftype/amiri) 1.003, licence SIL OFL (`fonts/OFL.txt`). Le signe de prosternation ۩ (`fonts/Sajda.woff2`) est dessiné pour cette appli par `tools/build_sajda.py`.
+- **Police** : [Amiri Quran](https://github.com/aliftype/amiri) 1.003, licence SIL OFL (`fonts/OFL.txt`), avec un soukoun de Médine (ۡ) agrandi 1,7 fois pour mieux le voir (`tools/build_sukun.py`). Le signe de prosternation ۩ (`fonts/Sajda.woff2`) est dessiné pour cette appli par `tools/build_sajda.py`.
 - **Audio** : Ali Al-Huthayfi, en ligne depuis [everyayah.com](https://everyayah.com). Le minutage des mots a été calculé pour cette appli avec le modèle ci-dessous.
 - **Reconnaissance** : [mrmuminov/quran-fastconformer-ctc-ar](https://huggingface.co/mrmuminov/quran-fastconformer-ctc-ar), CC BY 4.0, dérivé de [nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0](https://huggingface.co/nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0), CC BY 4.0.
 - **Moteur** : [ONNX Runtime Web](https://github.com/microsoft/onnxruntime), licence MIT.
